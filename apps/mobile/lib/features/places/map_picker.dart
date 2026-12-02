@@ -30,7 +30,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
             mapController: _map,
             options: MapOptions(
               initialCenter: _center,
-              initialZoom: widget.initial == null ? 11 : 13,
+              initialZoom: widget.initial == null ? streetZoom - 1 : streetZoom + 1,
               interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
               onPositionChanged: (camera, _) => _center = camera.center,
               onTap: (_, point) => _map.move(point, _map.camera.zoom),

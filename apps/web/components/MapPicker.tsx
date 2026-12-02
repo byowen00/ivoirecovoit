@@ -4,6 +4,8 @@ import 'leaflet/dist/leaflet.css';
 import type { CircleMarker, Map as LeafletMap } from 'leaflet';
 import { useEffect, useRef, useState } from 'react';
 
+/** Zoom par défaut : niveau des rues, où l'on distingue les ruelles. */
+const STREET_ZOOM = 16;
 const TILE_URL = process.env.NEXT_PUBLIC_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const TILE_ATTRIBUTION =
   process.env.NEXT_PUBLIC_TILE_ATTRIBUTION || '&copy; <a href="https://www.openstreetmap.org/copyright">contributeurs OpenStreetMap</a>';
@@ -35,7 +37,7 @@ export function MapPicker({ label, initial, busy, onPick, onCancel }: Props) {
       .then((L) => {
         if (disposed || !container.current) return;
         const start: [number, number] = initial ? [initial.lat, initial.lng] : ABIDJAN;
-        const m = L.map(container.current, { center: start, zoom: initial ? 13 : 11 });
+        const m = L.map(container.current, { center: start, zoom: initial ? STREET_ZOOM + 1 : STREET_ZOOM - 1 });
         L.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, maxZoom: 18 }).addTo(m);
         const place = (lat: number, lng: number) => {
           marker.current?.remove();

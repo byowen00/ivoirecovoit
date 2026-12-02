@@ -866,7 +866,7 @@ class _HomeMapState extends ConsumerState<_HomeMap> {
   void didUpdateWidget(covariant _HomeMap old) {
     super.didUpdateWidget(old);
     final here = _here;
-    if (_ready && here != null && old.position != widget.position) _map.move(here, 15);
+    if (_ready && here != null && old.position != widget.position) _map.move(here, streetZoom);
   }
 
   @override
@@ -886,7 +886,7 @@ class _HomeMapState extends ConsumerState<_HomeMap> {
                 mapController: _map,
                 options: MapOptions(
                   initialCenter: here ?? _HomeMap.abidjan,
-                  initialZoom: here == null ? 12 : 15,
+                  initialZoom: here == null ? streetZoom - 1 : streetZoom,
                   onMapReady: () => _ready = true,
                   interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
                 ),
@@ -1004,7 +1004,7 @@ class _HomeMapState extends ConsumerState<_HomeMap> {
                   onPressed: widget.locating
                       ? null
                       : () {
-                          if (here != null && _ready) _map.move(here, 15);
+                          if (here != null && _ready) _map.move(here, streetZoom);
                           widget.onLocate();
                         },
                   child: widget.locating

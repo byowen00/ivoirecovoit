@@ -19,6 +19,8 @@ export interface MapPoint {
 }
 
 // Tuiles configurables (fournisseur sous contrat en production). Par défaut, OpenStreetMap avec son attribution.
+/** Zoom par défaut : niveau des rues, où l'on distingue les ruelles. */
+const STREET_ZOOM = 16;
 const TILE_URL = process.env.NEXT_PUBLIC_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const TILE_ATTRIBUTION =
   process.env.NEXT_PUBLIC_TILE_ATTRIBUTION || '&copy; <a href="https://www.openstreetmap.org/copyright">contributeurs OpenStreetMap</a>';
@@ -105,8 +107,8 @@ export function TripMap({ points, route = [], label, onSelect, className = 'h-72
       const all: [number, number][] = [...points.map((p) => [p.lat, p.lng] as [number, number]), ...route];
       if (fitOnce && fitted.current) return;
       if (all.length) fitted.current = true;
-      if (all.length === 1) map.current.setView(all[0]!, 13);
-      else if (all.length > 1) map.current.fitBounds(L.latLngBounds(all), { padding: [24, 24], maxZoom: 14 });
+      if (all.length === 1) map.current.setView(all[0]!, STREET_ZOOM);
+      else if (all.length > 1) map.current.fitBounds(L.latLngBounds(all), { padding: [24, 24], maxZoom: STREET_ZOOM });
     });
     return () => {
       cancelled = true;

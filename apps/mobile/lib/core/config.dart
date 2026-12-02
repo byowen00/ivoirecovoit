@@ -17,3 +17,6 @@ class AppConfig {
   );
   static bool get isProduction => environment == 'production';
 }
+
+/// Zoom par défaut des cartes : niveau des rues, où l'on distingue les ruelles.
+const double streetZoom = 16;

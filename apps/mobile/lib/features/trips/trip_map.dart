@@ -51,13 +51,13 @@ class TripMap extends StatelessWidget {
     final MapOptions options;
     if (all.length >= 2) {
       options = MapOptions(
-        initialCameraFit: CameraFit.coordinates(coordinates: all, padding: const EdgeInsets.all(32), maxZoom: 14),
+        initialCameraFit: CameraFit.coordinates(coordinates: all, padding: const EdgeInsets.all(32), maxZoom: streetZoom),
         interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
       );
     } else {
       options = MapOptions(
         initialCenter: all.firstOrNull ?? const LatLng(7.54, -5.55),
-        initialZoom: all.isEmpty ? 6 : 12,
+        initialZoom: all.isEmpty ? 6 : streetZoom,
       );
     }
     return Semantics(
