@@ -24,15 +24,35 @@ jobs:
       - uses: subosito/flutter-action@v2
         with: { flutter-version: "3.47.8", channel: stable, cache: true }
       - run: flutter pub get
+      # Clé de signature des APK d'essai, gardée d'une construction à l'autre dans le cache GitHub Actions (jamais
+      # dans le dépôt) : chaque nouvel APK s'installe par-dessus le précédent, sans désinstaller. Si le cache a été
+      # vidé (7 jours sans construction), une nouvelle clé est créée et il faut désinstaller une dernière fois.
+      - uses: actions/cache@v4
+        with:
+          path: apps/mobile/android/essai-signing
+          key: apk-essai-signing-v1
+      - name: Clé de signature d'essai
+        run: |
+          mkdir -p android/essai-signing
+          if [ ! -f android/essai-signing/essai.jks ]; then
+            openssl rand -hex 24 > android/essai-signing/pass
+            keytool -genkeypair -keystore android/essai-signing/essai.jks -storetype PKCS12 -alias essai \
+              -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=IvoireCovoit essai" \
+              -storepass "$(cat android/essai-signing/pass)" -keypass "$(cat android/essai-signing/pass)"
+            echo "Nouvelle clé d'essai : désinstaller une dernière fois l'ancienne appli." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          PASS=$(cat android/essai-signing/pass)
+          printf 'storeFile=essai-signing/essai.jks\nstorePassword=%s\nkeyAlias=essai\nkeyPassword=%s\n' "$PASS" "$PASS" > android/key.properties
       - name: Construction
         env:
           API_URL: ${{ inputs.api_url }}
         run: |
           case "$API_URL" in http://*|https://*) ;; *) echo "Adresse invalide : $API_URL"; exit 1 ;; esac
-          flutter build apk --profile --split-per-abi --target-platform android-arm,android-arm64 \
+          # Numéro de version croissant : Android n'installe une mise à jour que si ce numéro augmente.
+          flutter build apk --profile --split-per-abi --target-platform android-arm,android-arm64 --build-number=$((100 + GITHUB_RUN_NUMBER)) \
             --dart-define=API_BASE_URL="$API_URL" --dart-define=APP_ENV=development
           # APK universel (tous les processeurs, plus lourd) : pour un téléphone qui refuse les deux autres.
-          flutter build apk --profile --dart-define=API_BASE_URL="$API_URL" --dart-define=APP_ENV=development
+          flutter build apk --profile --build-number=$((100 + GITHUB_RUN_NUMBER)) --dart-define=API_BASE_URL="$API_URL" --dart-define=APP_ENV=development
           echo "APK pour $API_URL : installer app-arm64-v8a-profile.apk (ou armeabi-v7a sur un ancien téléphone)." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:

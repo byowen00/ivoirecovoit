@@ -25,3 +25,4 @@ infrastructure/rclone/
 *.jks
 *.keystore
 apps/mobile/android/key.properties
+apps/mobile/android/essai-signing/

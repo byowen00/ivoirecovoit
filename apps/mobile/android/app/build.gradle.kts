@@ -53,6 +53,10 @@ android {
         release {
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
+        // APK d'essai (profile) : même clé que la version précédente, pour l'installer par-dessus sans désinstaller.
+        matching { it.name == "profile" }.configureEach {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
+        }
     }
 }
 
